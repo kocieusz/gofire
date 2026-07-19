@@ -1,0 +1,11 @@
+version: "2"
+
+linters:
+  enable:
+    - modernize
+  settings:
+    errcheck:
+      # Best-effort cleanup calls whose errors carry no useful action in the
+      # contexts they appear in (examples and deferred closes).
+      exclude-functions:
+        - (*cloud.google.com/go/firestore.Client).Close

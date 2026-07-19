@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+    silent: true
+
+  test:
+    desc: Run unit tests (e2e tests skip without the emulator)
+    cmds:
+      - go test ./...
+
+  test-e2e:
+    desc: Start the Firestore emulator, run the full suite against it, tear it down
+    cmds:
+      - docker compose up --wait firestore
+      - defer: docker compose down --volumes
+      - FIRESTORE_EMULATOR_HOST=127.0.0.1:{{.FIRESTORE_EMULATOR_PORT | default "8080"}} go test -count=1 ./...
+
+  emulator-up:
+    desc: Start the Firestore emulator in the background
+    cmds:
+      - docker compose up --wait firestore
+
+  emulator-down:
+    desc: Stop the Firestore emulator
+    cmds:
+      - docker compose down --volumes
+
+  lint:
+    desc: Run golangci-lint
+    cmds:
+      - golangci-lint run ./...
+
+  tidy:
+    desc: Tidy Go module files
+    cmds:
+      - go mod tidy
